@@ -12,7 +12,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --ignore-scripts
 COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
-# Build-time gateway URL (overridden at runtime by ESCRITORIO-BUILDERFY_GATEWAY_URL).
+# Build-time gateway URL (overridden at runtime by ESCRITORIO_BUILDERFY_GATEWAY_URL).
 ENV NEXT_PUBLIC_GATEWAY_URL=ws://127.0.0.1:18789
 RUN npm run build
 

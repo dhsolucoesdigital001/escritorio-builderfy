@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { ChevronDown, ChevronRight } from "lucide-react";
 
 import {
@@ -14,6 +14,36 @@ import {
 import type { FloorRosterState } from "@/lib/office/floorRoster";
 
 const DIRECTORY_COLLAPSED_STORAGE_KEY = "escritorio-builderfy.officeFloorNav.directoryCollapsed";
+
+const directoryCollapsedListeners = new Set<() => void>();
+let directoryCollapsedFallback = false;
+
+const readDirectoryCollapsed = (): boolean => {
+  try {
+    return window.localStorage.getItem(DIRECTORY_COLLAPSED_STORAGE_KEY) === "true";
+  } catch {
+    // localStorage may be unavailable (private mode, etc.); use session state.
+    return directoryCollapsedFallback;
+  }
+};
+
+const writeDirectoryCollapsed = (value: boolean): void => {
+  directoryCollapsedFallback = value;
+  try {
+    window.localStorage.setItem(DIRECTORY_COLLAPSED_STORAGE_KEY, String(value));
+  } catch {
+    // Persist is best-effort; collapsed state still works for the session.
+  }
+  directoryCollapsedListeners.forEach((listener) => listener());
+};
+
+const subscribeDirectoryCollapsed = (listener: () => void): (() => void) => {
+  directoryCollapsedListeners.add(listener);
+  return () => {
+    directoryCollapsedListeners.delete(listener);
+  };
+};
+
 
 type OfficeFloorNavProps = {
   activeFloorId: FloorId;
@@ -111,30 +141,14 @@ export function OfficeFloorNav({
     OFFICE_FLOORS.find((floor) => floor.id === displayActiveFloorId) ?? OFFICE_FLOORS[0];
   const activeRoster = floorRosterCache[activeFloor.id];
 
-  const [directoryCollapsed, setDirectoryCollapsed] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const stored = window.localStorage.getItem(DIRECTORY_COLLAPSED_STORAGE_KEY);
-      if (stored === "true") setDirectoryCollapsed(true);
-    } catch {
-      // localStorage may be unavailable (private mode, SSR, etc.); ignore.
-    }
-  }, []);
+  const directoryCollapsed = useSyncExternalStore(
+    subscribeDirectoryCollapsed,
+    readDirectoryCollapsed,
+    () => false,
+  );
 
   const toggleDirectoryCollapsed = () => {
-    setDirectoryCollapsed((current) => {
-      const next = !current;
-      if (typeof window !== "undefined") {
-        try {
-          window.localStorage.setItem(DIRECTORY_COLLAPSED_STORAGE_KEY, String(next));
-        } catch {
-          // Persist is best-effort; collapsed state still works for the session.
-        }
-      }
-      return next;
-    });
+    writeDirectoryCollapsed(!directoryCollapsed);
   };
 
   return (

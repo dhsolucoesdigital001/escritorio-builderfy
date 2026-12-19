@@ -70,7 +70,7 @@ This release converges the runtime-profiles, office-systems, escritorio-builderf
 ### Docs
 
 - Replaced top-level `MULTI_AGENT_BETA.md` and `ROADMAP.md` with stubs that point to canonical docs under `docs/`, and added a runtime profiles reference from `README.md`.
-- Expanded `README.md` to describe `Local` and `Escritorio Builderfy` runtime modes and persistent backend profile configuration, including the additional `local` and `escritorio-builderfy` values for `ESCRITORIO-BUILDERFY_GATEWAY_ADAPTER_TYPE`.
+- Expanded `README.md` to describe `Local` and `Escritorio Builderfy` runtime modes and persistent backend profile configuration, including the additional `local` and `escritorio-builderfy` values for `ESCRITORIO_BUILDERFY_GATEWAY_ADAPTER_TYPE`.
 
 ### Notes
 

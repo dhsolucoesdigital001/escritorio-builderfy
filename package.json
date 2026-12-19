@@ -3,6 +3,9 @@
   "version": "1.1.0",
   "private": true,
   "license": "MIT",
+  "engines": {
+    "node": ">=20.9"
+  },
   "scripts": {
     "dev": "node server/index.js --dev",
     "dev:https": "node server/index.js --dev --https",
@@ -14,12 +17,11 @@
     "cleanup:ux-artifacts": "node scripts/cleanup-ux-artifacts.mjs",
     "sync:gateway-client": "node scripts/sync-openclaw-gateway-client.ts",
     "studio:setup": "node scripts/studio-setup.js",
-    "doctor": "node scripts/escritorio-builderfyoctor.mjs",
+    "doctor": "node scripts/claw3doctor.mjs",
     "smoke:dev-server": "node scripts/smoke-dev-server.mjs",
     "typecheck": "tsc --noEmit",
     "test": "vitest",
-    "e2e": "playwright test",
-    "postinstall": "npx patch-package --patch-dir patches"
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@noble/ed25519": "^3.0.0",

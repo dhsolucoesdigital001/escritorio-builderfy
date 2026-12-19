@@ -29,7 +29,9 @@ import {
   useMemo,
   useRef,
   useState,
+  useSyncExternalStore,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 
@@ -83,12 +85,12 @@ const EMPTY_DEBUG_STORE: DebugStore = {
   lastUpdated: 0,
 };
 
-export const createDebugStore = (): { current: DebugStore } => ({
+export const createDebugStore = (): RefObject<DebugStore> => ({
   current: { ...EMPTY_DEBUG_STORE },
 });
 
 type DebugOverlayProps = {
-  store: { current: DebugStore };
+  store: RefObject<DebugStore>;
   children?: ReactNode;
   hidden?: boolean;
 };
@@ -128,7 +130,7 @@ const StatLine = ({ label, value, color }: { label: string; value: string; color
 const DebugPanelContent = memo(function DebugPanelContent({
   store,
 }: {
-  store: { current: DebugStore };
+  store: RefObject<DebugStore>;
 }) {
   const [tick, setTick] = useState(0);
 
@@ -249,7 +251,7 @@ export const DebugOverlay = memo(function DebugOverlay({
   store,
   hidden = false,
 }: {
-  store: { current: DebugStore };
+  store: RefObject<DebugStore>;
   hidden?: boolean;
 }) {
   if (hidden) return null;
@@ -274,13 +276,16 @@ export const DebugOverlay = memo(function DebugOverlay({
 export const DebugFpsProbe = memo(function DebugFpsProbe({
   store,
 }: {
-  store: { current: DebugStore };
+  store: RefObject<DebugStore>;
 }) {
   const { gl } = useThree();
-  const fpsRef = useRef({ last: performance.now(), frames: 0, fps: 0 });
+  const fpsRef = useRef({ last: 0, frames: 0, fps: 0 });
   const lostRef = useRef(false);
 
   useEffect(() => {
+    // Intentional: `store` is a shared mutable debug ref (not React state),
+    // written by the probe and read on an interval by the overlay panel.
+    // eslint-disable-next-line react-hooks/immutability
     store.current.canvasMounted = true;
     store.current.lastUpdated = Date.now();
     const handleLost = (event: Event) => {
@@ -313,6 +318,10 @@ export const DebugFpsProbe = memo(function DebugFpsProbe({
 
   useFrame(() => {
     const now = performance.now();
+    if (fpsRef.current.last === 0) {
+      fpsRef.current.last = now;
+      return;
+    }
     const dt = now - fpsRef.current.last;
     fpsRef.current.frames += 1;
     if (dt >= 500) {
@@ -320,6 +329,7 @@ export const DebugFpsProbe = memo(function DebugFpsProbe({
       fpsRef.current.fps = fps;
       fpsRef.current.frames = 0;
       fpsRef.current.last = now;
+      // eslint-disable-next-line react-hooks/immutability -- shared mutable debug ref, see above
       store.current.fps = fps;
       store.current.frameMs = dt / Math.max(1, fpsRef.current.frames || 1);
       try {
@@ -347,7 +357,7 @@ export const useDebugStore = () =>
  * FloorAndWalls during render) into the shared store.
  */
 export const updateDebugRoomStats = (
-  store: { current: DebugStore },
+  store: RefObject<DebugStore>,
   roomStats: DebugRoomStats,
   gatewayStatus: string,
   activeAdapterType: string,
@@ -358,7 +368,7 @@ export const updateDebugRoomStats = (
   store.current.lastUpdated = Date.now();
 };
 
-export const markDebugCanvasReset = (store: { current: DebugStore }) => {
+export const markDebugCanvasReset = (store: RefObject<DebugStore>) => {
   store.current.lastResetAt = Date.now();
   store.current.lastUpdated = Date.now();
 };
@@ -373,25 +383,22 @@ export { EMPTY_ROOM_STATS, EMPTY_DEBUG_STORE };
 export const DebugOverlayGate = memo(function DebugOverlayGate({
   store,
 }: {
-  store: { current: DebugStore };
+  store: RefObject<DebugStore>;
 }) {
-  const [enabled, setEnabled] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("debug") === "3d") {
-      setEnabled(true);
-      return;
-    }
-    // Honour the studio's DEBUG env var too (already enabled at runtime).
-    try {
-      const debug = (window as unknown as { __DEBUG?: boolean }).__DEBUG;
-      if (debug) setEnabled(true);
-    } catch {
-      /* ignore */
-    }
-  }, []);
+  const enabled = useSyncExternalStore(
+    () => () => {},
+    () => {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get("debug") === "3d") return true;
+      // Honour the studio's DEBUG env var too (already enabled at runtime).
+      try {
+        return (window as unknown as { __DEBUG?: boolean }).__DEBUG === true;
+      } catch {
+        return false;
+      }
+    },
+    () => false,
+  );
 
   if (!enabled) return null;
   return <DebugOverlay store={store} />;

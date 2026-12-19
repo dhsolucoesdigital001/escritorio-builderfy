@@ -1,7 +1,7 @@
 # Escritorio Builderfy — A 3D Workspace for AI Agents
 
 <p align="center">
-    <img src="assets/branding/escritorio-builderfy-hero.png" alt="Escritorio Builderfy" width="700">
+    <img src="assets/branding/claw3d-hero.png" alt="Escritorio Builderfy" width="700">
 </p>
 
 <p align="center">
@@ -257,9 +257,9 @@ Common environment variables:
 - `UPSTREAM_ALLOWLIST` restricts which upstream gateway hosts Studio may proxy to. Set this in production.
 - `CUSTOM_RUNTIME_ALLOWLIST` restricts which hosts `/api/runtime/custom` may fetch. If unset, it falls back to `UPSTREAM_ALLOWLIST`.
 - `NEXT_PUBLIC_GATEWAY_URL` provides the default upstream gateway URL when Studio settings are empty. **Note:** this is a build-time variable — changes require `npm run build` to take effect.
-- `ESCRITORIO-BUILDERFY_GATEWAY_URL` and `ESCRITORIO-BUILDERFY_GATEWAY_TOKEN` provide a runtime alternative to `NEXT_PUBLIC_GATEWAY_URL` that takes effect on server restart without a rebuild.
-- `ESCRITORIO-BUILDERFY_GATEWAY_ADAPTER_TYPE` can pair with `ESCRITORIO-BUILDERFY_GATEWAY_URL` to mark those runtime defaults as `openclaw`, `hermes`, `demo`, `local`, `escritorio-builderfy`, or `custom`.
-- If `ESCRITORIO-BUILDERFY_GATEWAY_URL` is not set, Studio can still surface local Hermes or demo adapter defaults from `HERMES_ADAPTER_PORT` / `DEMO_ADAPTER_PORT`.
+- `ESCRITORIO_BUILDERFY_GATEWAY_URL` and `ESCRITORIO_BUILDERFY_GATEWAY_TOKEN` provide a runtime alternative to `NEXT_PUBLIC_GATEWAY_URL` that takes effect on server restart without a rebuild.
+- `ESCRITORIO_BUILDERFY_GATEWAY_ADAPTER_TYPE` can pair with `ESCRITORIO_BUILDERFY_GATEWAY_URL` to mark those runtime defaults as `openclaw`, `hermes`, `demo`, `local`, `escritorio-builderfy`, or `custom`.
+- If `ESCRITORIO_BUILDERFY_GATEWAY_URL` is not set, Studio can still surface local Hermes or demo adapter defaults from `HERMES_ADAPTER_PORT` / `DEMO_ADAPTER_PORT`.
 - OpenClaw file defaults still come from `~/.openclaw/openclaw.json` when present.
 - `OPENCLAW_STATE_DIR` and `OPENCLAW_CONFIG_PATH` override the default OpenClaw paths.
 - `OPENCLAW_GATEWAY_SSH_TARGET`, `OPENCLAW_GATEWAY_SSH_USER`, `OPENCLAW_GATEWAY_SSH_PORT`, and `OPENCLAW_GATEWAY_SSH_STRICT_HOST_KEY_CHECKING` support advanced gateway-host operations over SSH when needed.
@@ -349,8 +349,6 @@ Keep pull requests focused, run `npm run lint`, `npm run typecheck`, and `npm ru
 
 ## AI Editing Guardrails
 
-If you use Cursor or another AI-assisted workflow, review the committed project guardrails in [`.cursor/rules/escritorio-builderfy-project-guardrails.mdc`](.cursor/rules/escritorio-builderfy-project-guardrails.mdc).
+See [`AGENTS.md`](AGENTS.md) for the shared editing expectations for this repository, including the Escritorio Builderfy-vs-OpenClaw boundary, code placement conventions, office-stack distinctions, and documentation/test update expectations.
 
-That rule file captures the shared editing expectations for this repository, including the Escritorio Builderfy-vs-OpenClaw boundary, code placement conventions, office-stack distinctions, and documentation/test update expectations.
-
-Community expectations live in [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md). Security reporting instructions live in [`SECURITY.md`](SECURITY.md).
+Community expectations live in [`CODE_OF_CONDUCT.MD`](CODE_OF_CONDUCT.MD). Security reporting instructions live in [`SECURITY.md`](SECURITY.md).

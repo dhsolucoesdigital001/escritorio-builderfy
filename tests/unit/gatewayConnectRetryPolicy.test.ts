@@ -78,14 +78,14 @@ describe("resolveGatewayAutoRetryDelayMs", () => {
     expect(delay).toBe(22_500);
   });
 
-  it("uses standard base delay for normal disconnects", () => {
+  it("uses the minimum retry interval as base delay for normal disconnects", () => {
     const delay = resolveGatewayAutoRetryDelayMs({
       ...baseParams,
       lastDisconnectCode: 1012,
       attempt: 0,
     });
 
-    expect(delay).toBe(2_000);
+    expect(delay).toBe(5_000);
   });
 });
 

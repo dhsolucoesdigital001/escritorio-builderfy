@@ -74,7 +74,7 @@ export const resolveRuntimeContext = ({
   const adapterType = normalizeAdapterType(
     gateway?.adapterType ??
       upstreamGateway?.adapterType ??
-      env.ESCRITORIO-BUILDERFY_GATEWAY_ADAPTER_TYPE,
+      env.ESCRITORIO_BUILDERFY_GATEWAY_ADAPTER_TYPE,
     "openclaw",
   );
   const rawProfiles = isRecord(gateway?.profiles) ? gateway.profiles : null;

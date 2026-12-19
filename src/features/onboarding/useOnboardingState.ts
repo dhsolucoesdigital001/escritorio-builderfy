@@ -4,7 +4,7 @@
  * Uses localStorage so the wizard only shows once per browser.
  * The key is scoped to the Escritorio Builderfy app to avoid collisions.
  */
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "escritorio-builderfy:onboarding:completed";
 
@@ -17,7 +17,11 @@ const readCompleted = (): boolean => {
   }
 };
 
+const listeners = new Set<() => void>();
+let fallbackCompleted: boolean | null = null;
+
 const writeCompleted = (value: boolean): void => {
+  fallbackCompleted = value;
   if (typeof window === "undefined") return;
   try {
     if (value) {
@@ -28,7 +32,18 @@ const writeCompleted = (value: boolean): void => {
   } catch {
     // Storage might be unavailable in some environments.
   }
+  listeners.forEach((listener) => listener());
 };
+
+const subscribe = (listener: () => void): (() => void) => {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+};
+
+const getSnapshot = (): boolean =>
+  fallbackCompleted ?? readCompleted();
 
 export type OnboardingStateReturn = {
   /** Whether the wizard should be shown. */
@@ -40,19 +55,17 @@ export type OnboardingStateReturn = {
 };
 
 export const useOnboardingState = (): OnboardingStateReturn => {
-  const [completed, setCompleted] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    setCompleted(readCompleted());
-  }, []);
+  const completed = useSyncExternalStore<boolean | null>(
+    subscribe,
+    getSnapshot,
+    () => null,
+  );
 
   const completeOnboarding = useCallback(() => {
-    setCompleted(true);
     writeCompleted(true);
   }, []);
 
   const resetOnboarding = useCallback(() => {
-    setCompleted(false);
     writeCompleted(false);
   }, []);
 
